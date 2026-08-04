@@ -430,7 +430,8 @@ def run_query_stream(input_prefix,
                      skip_execution=False,
                      app_name=None,
                      spark_connect=None,
-                     analyze_tables=False):
+                     analyze_tables=False,
+                     job_desc_suffix=""):
     """run SQL in Spark and record execution time log. The execution time log is saved as a CSV file
     for easy accessibility. TempView Creation time is also recorded.
 
@@ -504,7 +505,7 @@ def run_query_stream(input_prefix,
     
     for query_name, q_content in query_dict.items():
         # show query name in Spark web UI
-        setQueryName(spark_session, query_name)
+        setQueryName(spark_session, query_name + job_desc_suffix)
         print("====== Run {} ======".format(query_name))
         q_report = PysparkBenchReport(spark_session, query_name)
         
@@ -708,6 +709,10 @@ if __name__ == "__main__":
                         help='The name of the application. If not specified, the default name will be "NDS - Power Run", '
                              'or "NDS - <query_name>" when running a single query.',
                         default=None)
+    parser.add_argument('--job_desc_suffix',
+                        help='Suffix to append to the query name as the description for Spark job IDs '
+                             'Does not affect query names in logs or output paths.',
+                        default='')
     query_filter_group.add_argument('--sub_queries',
                                     type=lambda s: [x.strip() for x in s.split(',')],
                                     help='comma separated list of queries to run. If this is specified, sub_query_patterns should be empty. ' +
@@ -747,4 +752,5 @@ if __name__ == "__main__":
                      args.skip_execution,
                      args.app_name,
                      args.spark_connect,
-                     args.analyze_tables)
+                     args.analyze_tables,
+                     args.job_desc_suffix)
